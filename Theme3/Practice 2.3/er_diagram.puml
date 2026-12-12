@@ -1,0 +1,98 @@
+@startuml
+!theme plain
+hide circle
+skinparam linetype ortho
+skinparam entity {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+  FontColor #0F172A
+}
+
+entity "Підрозділи\nUnits" as Units {
+  * unit_id : BIGINT <<PK>>
+  --
+  * unit_code : VARCHAR(20) <<UQ>>
+  * name : VARCHAR(100)
+  location : VARCHAR(100)
+}
+
+entity "Техніка\nEquipment" as Equipment {
+  * equipment_id : BIGINT <<PK>>
+  --
+  * name : VARCHAR(100)
+  type : VARCHAR(50)
+  status : VARCHAR(50)
+  service_date : DATE
+  * unit_id : BIGINT <<FK>>
+}
+
+entity "Паспорти техніки\nEquipment_Passports" as Passports {
+  * passport_id : BIGINT <<PK>>
+  --
+  * equipment_id : BIGINT <<FK, UQ>>
+  * passport_number : VARCHAR(50) <<UQ>>
+  issue_date : DATE
+}
+
+entity "Особовий склад\nPersonnel" as Personnel {
+  * personnel_id : BIGINT <<PK>>
+  --
+  * full_name : VARCHAR(150)
+  rank : VARCHAR(50)
+  role : VARCHAR(50)
+  * unit_id : BIGINT <<FK>>
+}
+
+entity "Маршрути\nRoutes" as Routes {
+  * route_id : BIGINT <<PK>>
+  --
+  * origin : VARCHAR(100)
+  * destination : VARCHAR(100)
+  distance_km : NUMERIC(10,2)
+}
+
+entity "Техніка_Маршрути\nEquipment_Routes" as ER {
+  * equipment_id : BIGINT <<PK, FK>>
+  * route_id : BIGINT <<PK, FK>>
+  --
+  execution_date : DATE
+}
+
+entity "Звіти\nReports" as Reports {
+  * report_id : BIGINT <<PK>>
+  --
+  * title : VARCHAR(200)
+  * report_date : DATE
+  content : TEXT
+  * unit_id : BIGINT <<FK>>
+}
+
+entity "Звіти_Маршрути\nReport_Routes" as RR {
+  * report_id : BIGINT <<PK, FK>>
+  * route_id : BIGINT <<PK, FK>>
+}
+
+entity "Операції\nOperations" as Operations {
+  * operation_id : BIGINT <<PK>>
+  --
+  * name : VARCHAR(150)
+  plan : TEXT
+  result : TEXT
+  status : VARCHAR(30)
+  start_date : DATE
+  end_date : DATE
+  * unit_id : BIGINT <<FK>>
+}
+
+Units ||--o{ Equipment : "1:N"
+Units ||--o{ Personnel : "1:N"
+Units ||--o{ Reports : "1:N"
+Units ||--o{ Operations : "1:N"
+
+Equipment ||--o| Passports : "1:1"
+Equipment ||--o{ ER : "1:N"
+Routes ||--o{ ER : "1:N"
+
+Reports ||--o{ RR : "1:N"
+Routes ||--o{ RR : "1:N"
+@enduml
